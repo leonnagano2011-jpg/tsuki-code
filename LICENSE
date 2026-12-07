@@ -1,0 +1,8 @@
+Copyright (c) 2026 Tsuki Code. All rights reserved.
+
+The source code in this repository is published so that people can read it.
+No licence is granted to copy, modify, distribute, sublicense or sell it, in
+whole or in part, without written permission from the copyright holder.
+
+Open models used by the app (through Ollama) and third-party packages
+(in package.json) are covered by their own licences.

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Back to Tsuki Code</title>
+<style>body{font:15px -apple-system,BlinkMacSystemFont,sans-serif;background:#0a0a0a;color:#eee;display:grid;place-items:center;min-height:100vh;margin:0}p{max-width:30em;text-align:center;line-height:1.5}</style>
+</head>
+<body>
+<p id="msg">Sending you back to Tsuki Code…</p>
+<script>
+// Some services only return to an https address. This page sends the browser straight on to
+// Forge on this same computer (http://127.0.0.1:<port>/oauth/callback), keeping the service's
+// answer as it is. Forge puts its port at the start of the sign-in's state ("p4242.…").
+// Nothing is stored or sent anywhere else.
+(function () {
+  var q = new URLSearchParams(location.search);
+  var m = /^p(\d{2,5})\./.exec(q.get("state") || "");
+  var port = m ? Number(m[1]) : 0;
+  if (!port || port < 1024 || port > 65535) {
+    document.getElementById("msg").textContent = "This sign-in link is incomplete. Start again from Tsuki Code.";
+    return;
+  }
+  location.replace("http://127.0.0.1:" + port + "/oauth/callback" + location.search);
+})();
+</script>
+</body>
+</html>

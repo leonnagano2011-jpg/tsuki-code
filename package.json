@@ -1,0 +1,56 @@
+{
+  "name": "forge-code",
+  "productName": "Tsuki Code",
+  "version": "0.5.0",
+  "description": "Tsuki Code — a coding buddy for your Mac, powered by Claude and free local models",
+  "author": "Tsuki Code",
+  "type": "module",
+  "main": "desktop/main.js",
+  "bin": {
+    "forge": "./bin/forge.js"
+  },
+  "scripts": {
+    "start": "node ./bin/forge.js web",
+    "cli": "node ./bin/forge.js",
+    "app": "electron .",
+    "package": "electron-builder --mac --dir && sh build/sign-mac.sh"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "local.forge.app",
+    "productName": "Tsuki Code",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "bin/**",
+      "src/**",
+      "web/**",
+      "desktop/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.developer-tools",
+      "identity": null,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Tsuki Code uses the microphone only when you turn on voice mode, so you can talk with Marc. Your voice is turned into text on this Mac and isn't saved.",
+        "NSAppleEventsUsageDescription": "Tsuki Code reads the window of an app you allowed, so Marc can use it for you. It only does this after you tap Allow on Marc's plan, and you can press esc to stop."
+      }
+    }
+  },
+  "license": "UNLICENSED"
+}

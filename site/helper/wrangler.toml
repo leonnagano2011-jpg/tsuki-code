@@ -1,0 +1,6 @@
+# Cloudflare Workers settings for Forge's sign-in helper. Deploy from this folder with
+#   npx wrangler deploy
+# then add each secret with  npx wrangler secret put FORGE_CANVA_CLIENT_SECRET  (and so on).
+name = "forge-signin"
+main = "forge-signin.js"
+compatibility_date = "2026-12-01"

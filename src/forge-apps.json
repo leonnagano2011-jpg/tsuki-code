@@ -1,0 +1,80 @@
+{
+  "_about": "Tsuki Code's own OAuth apps, registered once by Tsuki Code's publisher at each service so users only click Allow (steps: PUBLISHING-APPS.md). A service here with a clientId connects in one click instead of asking for the user's own app. Client IDs are public. Everything in this file ships inside Forge and can be read by anyone who has the app, so put a clientSecret here only where the service says app secrets aren't secret (Google's desktop apps); other secrets go in the sign-in helper (site/helper) and tokenHelper points at it. redirect: \"127.0.0.1\", \"localhost\", or the helper's https …/back address. scope: only to ask for fewer permissions than the service offers.",
+  "gmail": {
+    "clientId": "",
+    "clientSecret": "",
+    "redirect": "127.0.0.1",
+    "scope": "",
+    "tokenHelper": ""
+  },
+  "google-calendar": {
+    "clientId": "",
+    "clientSecret": "",
+    "redirect": "127.0.0.1",
+    "scope": "",
+    "tokenHelper": ""
+  },
+  "google-drive": {
+    "clientId": "",
+    "clientSecret": "",
+    "redirect": "127.0.0.1",
+    "scope": "",
+    "tokenHelper": ""
+  },
+  "slack": {
+    "clientId": "",
+    "clientSecret": "",
+    "redirect": "localhost",
+    "scope": "",
+    "tokenHelper": ""
+  },
+  "hubspot": {
+    "clientId": "",
+    "clientSecret": "",
+    "redirect": "localhost",
+    "scope": "",
+    "tokenHelper": ""
+  },
+  "asana": {
+    "clientId": "",
+    "clientSecret": "",
+    "redirect": "127.0.0.1",
+    "scope": "",
+    "tokenHelper": ""
+  },
+  "box": {
+    "clientId": "",
+    "clientSecret": "",
+    "redirect": "127.0.0.1",
+    "scope": "",
+    "tokenHelper": ""
+  },
+  "docusign": {
+    "clientId": "",
+    "clientSecret": "",
+    "redirect": "localhost",
+    "scope": "",
+    "tokenHelper": ""
+  },
+  "github": {
+    "clientId": "",
+    "clientSecret": "",
+    "redirect": "127.0.0.1",
+    "scope": "",
+    "tokenHelper": ""
+  },
+  "canva": {
+    "clientId": "",
+    "clientSecret": "",
+    "redirect": "127.0.0.1",
+    "scope": "",
+    "tokenHelper": ""
+  },
+  "xero": {
+    "clientId": "",
+    "clientSecret": "",
+    "redirect": "localhost",
+    "scope": "",
+    "tokenHelper": ""
+  }
+}

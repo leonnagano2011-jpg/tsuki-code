@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tsuki Code</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" id="manifestLink" href="/manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Tsuki Code" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+  <script>
+    try { const t = localStorage.getItem("forge-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+</head>
+<body>
+  <div class="app no-side" id="app">
+    <header class="bar">
+      <button class="ib" id="toggleSidebar" title="Files (⌘B)" aria-label="Toggle files">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M9 4.5v15"/></svg>
+      </button>
+      <span class="logo" role="img" aria-label="Tsuki Code">tsuki code</span>
+      <span class="sep">/</span>
+      <span class="crumb" id="workshop"></span>
+      <span class="spacer"></span>
+      <button class="ib" id="themeBtn" title="Light / dark" aria-label="Toggle theme">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" class="fill"/></svg>
+      </button>
+      <div class="menu-wrap">
+        <button class="ib" id="settingsBtn" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2" class="fill"/><circle cx="12" cy="12" r="1.2" class="fill"/><circle cx="19" cy="12" r="1.2" class="fill"/></svg>
+        </button>
+        <div class="menu" id="settingsMenu" hidden>
+          <label class="check"><input type="checkbox" id="thinkingToggle" /><span></span>show thinking</label>
+          <label class="check"><input type="checkbox" id="autoToggle" /><span></span>auto-approve all</label>
+          <label class="check" id="smartRow" hidden><input type="checkbox" id="smartToggle" /><span></span>smart control</label>
+          <label class="check" id="drivesRow" hidden><input type="checkbox" id="drivesToggle" /><span></span>Claude does the clicking</label>
+          <label class="menu-row" id="takeoverRow" hidden>Claude takeover<select id="takeoverCap"><option value="0">off</option><option value="0.3">up to $0.30 a job</option><option value="1">up to $1 a job</option><option value="3">up to $3 a job</option></select></label>
+          <div class="menu-sep">auto mode</div>
+          <label class="check"><input type="checkbox" id="reviewToggle" /><span></span>review every change</label>
+          <label class="menu-row">master<select id="role-master"></select></label>
+          <label class="menu-row">worker<select id="role-worker"></select></label>
+          <label class="menu-row">reviewer<select id="role-reviewer"></select></label>
+          <div class="menu-sep">approvals</div>
+          <div class="menu-note" id="allowedNote"></div>
+          <button class="menu-item" id="resetAllowed">reset “always allow”</button>
+          <button class="menu-item" id="costDetails">token usage</button>
+          <button class="menu-item" id="openOpen">open models</button>
+          <button class="menu-item" id="openConnections">connections</button>
+          <button class="menu-item" id="openJobs">jobs</button>
+          <button class="menu-item" id="awayMode">away mode: off</button>
+          <button class="menu-item" id="phoneAlerts">phone alerts</button>
+          <button class="menu-item" id="heyMarc" hidden>“Hey Marc”: off</button>
+          <button class="menu-item" id="openMemory">what Marc remembers</button>
+          <button class="menu-item" id="openTime">time machine</button>
+          <button class="menu-item" id="openActivity">computer activity</button>
+          <button class="menu-item" id="openBrowser" hidden>open in browser</button>
+          <button class="menu-item" id="copyLink" hidden>copy browser link</button>
+        </div>
+      </div>
+      <button class="ib text" id="newChat" title="New session">+ new</button>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="side-head">
+        <span>files</span>
+        <button class="ib sm" id="refreshTree" title="Refresh" aria-label="Refresh files">
+          <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+        </button>
+      </div>
+      <input class="filter" id="treeFilter" placeholder="filter" spellcheck="false" />
+      <div class="tree" id="tree"></div>
+      <div class="memory" id="memoryCard"></div>
+    </aside>
+
+    <main class="main">
+      <div class="scroller" id="scroller">
+        <div class="feed" id="feed"></div>
+        <div class="empty" id="empty">
+          <div class="hero"><span id="heroBuddy"></span><div class="wordmark" role="img" aria-label="Tsuki Code">tsuki code</div></div>
+          <p id="emptySub"></p>
+          <div class="chips" id="chips"></div>
+        </div>
+      </div>
+      <section class="setup" id="keySetup" hidden>
+        <div class="setup-card">
+          <div class="hero" style="align-items:flex-start"><span id="setupBuddy"></span><div class="wordmark sm" aria-hidden="true">tsuki code</div></div>
+          <h2>connect your Anthropic API key</h2>
+          <p class="setup-free" id="freeNote" hidden></p>
+          <ol>
+            <li>open <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com/settings/keys</a></li>
+            <li>click <b>Create Key</b> and copy it</li>
+            <li>paste it here</li>
+          </ol>
+          <form id="keyForm">
+            <input type="password" id="keyInput" placeholder="sk-ant-…" autocomplete="off" spellcheck="false" aria-label="Anthropic API key" />
+            <button class="btn solid" id="keyBtn">connect</button>
+          </form>
+          <p class="setup-err" id="keyErr" hidden></p>
+          <p class="setup-note">The key is checked with Anthropic, then saved only on this computer, readable only by your user account. Using the API is billed to your Anthropic account.</p>
+        </div>
+      </section>
+
+      <div class="jump-line"><button class="jump" id="jump" hidden>↓ latest</button></div>
+      <div class="marc-stage" id="marcStage"><span id="stageBuddy"></span></div>
+
+      <div class="status" id="status" hidden>
+        <span class="status-stages" id="statusStages"></span>
+        <span class="status-text" id="statusText" role="status"></span>
+        <button type="button" class="btn" id="statusGo" hidden>review it</button>
+        <span class="status-time" id="statusTime" aria-hidden="true"></span>
+      </div>
+      <div class="voice" id="voicePanel" hidden>
+        <span class="voice-dot" aria-hidden="true"></span>
+        <div class="voice-text"><b data-v="state" role="status"></b><span data-v="heard"></span></div>
+        <span class="voice-level" aria-hidden="true"><i data-v="level"></i></span>
+        <button type="button" class="btn" data-v="skip" hidden>skip talking</button>
+        <button type="button" class="btn" data-v="end">end</button>
+      </div>
+      <form class="composer" id="composer">
+        <div class="box">
+          <div class="attached" id="attached" hidden></div>
+          <input type="file" id="filePick" multiple hidden />
+          <textarea id="input" rows="1" placeholder="Ask anything…  @ to mention a file" spellcheck="true"></textarea>
+          <div class="box-foot">
+            <span class="mini-buddy" id="miniBuddy"></span><span class="agent" id="agentName">Marc</span>
+            <button type="button" class="model-btn" id="modelBtn" title="Switch model (⌘K)"></button>
+            <span class="spacer"></span>
+            <button type="button" class="ib" id="voiceBtn" aria-label="Talk with Marc" aria-pressed="false" title="Talk with Marc" hidden>
+              <svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+            </button>
+            <button type="button" class="ib" id="attachBtn" aria-label="Attach files" title="Attach photos, PDFs, text or code (you can also drop or paste them)">
+              <svg viewBox="0 0 24 24"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>
+            </button>
+            <button type="submit" class="send" id="sendBtn" aria-label="Send" title="Send (Enter)">
+              <svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+            </button>
+            <button type="button" class="send stop" id="stopBtn" aria-label="Stop" title="Stop (Esc)" hidden>
+              <svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" class="fill"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="meta">
+          <span id="project"></span>
+          <span>local</span>
+          <span id="costPill" class="link" title="Token usage">$0.0000</span>
+          <span class="spacer"></span>
+          <span id="hint">enter send · shift+enter newline</span>
+          <span id="connState" class="conn">connecting</span>
+        </div>
+      </form>
+    </main>
+
+    <aside class="viewer" id="viewer" hidden>
+      <div class="viewer-head">
+        <span class="viewer-path" id="viewerPath"></span>
+        <button class="ib sm text" id="mentionFile" title="Mention in message">@</button>
+        <button class="ib sm" id="closeViewer" aria-label="Close" title="Close">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="viewer-body" id="viewerBody"></div>
+    </aside>
+
+    <aside class="viewer preview-pane" id="previewPane" hidden>
+      <div class="viewer-head">
+        <span class="viewer-path" id="previewTitle"></span>
+        <button class="ib sm text" id="previewReload" title="Reload">reload</button>
+        <a class="ib sm text" id="previewOpen" target="_blank" rel="noopener noreferrer" title="Open in your browser">browser ↗</a>
+        <button class="ib sm" id="previewClose" aria-label="Close preview" title="Close">✕</button>
+      </div>
+      <iframe id="previewFrame" title="Preview" sandbox="allow-scripts allow-forms allow-same-origin" referrerpolicy="no-referrer"></iframe>
+    </aside>
+  </div>
+
+  <dialog class="modal conn-modal" id="modelModal">
+    <div class="conn-top"><h3>who does the work?</h3><button class="ib sm" id="modelClose" aria-label="Close">✕</button></div>
+    <div class="modes" id="modes"></div>
+    <label class="check"><input type="checkbox" id="modelReview" /><span></span>other models check every change, and the one that wrote it fixes what they find</label>
+    <details class="reviewers" id="reviewerBox">
+      <summary>checked by <b id="reviewerNames"></b></summary>
+      <p class="conn-note" id="reviewerNote"></p>
+      <div class="reviewer-list" id="reviewerList"></div>
+    </details>
+    <h4>or pick one model yourself</h4>
+    <input class="filter wide" id="modelFilter" placeholder="search models" spellcheck="false" />
+    <div class="model-list" id="modelList"></div>
+    <div class="model-foot">
+      <label id="effortWrap">thinking effort <select id="effortSelect"></select></label>
+      <button class="btn" id="moreModels">get more models</button>
+    </div>
+    <p class="setup-err" id="modelErr" hidden></p>
+  </dialog>
+
+  <dialog class="modal conn-modal" id="openModal">
+    <div class="conn-top"><h3>open models</h3><button class="ib sm" id="openClose" aria-label="Close">✕</button></div>
+    <p class="conn-note">Switch models with the button under the message box (⌘K). In Best and Saver, Claude still routes, does the hardest work and reviews changes, which uses Anthropic credit. In Free, only models on this Mac write and check the code.</p>
+    <h4>on this Mac (Ollama): free and private</h4>
+    <div id="openLocal"></div>
+    <h4>online (OpenRouter)</h4>
+    <p class="conn-note strong">Your messages and code leave this Mac. Free models have usage limits, and some providers may keep or train on what you send. Don't use them for private work.</p>
+    <div id="openOnline"></div>
+    <form id="openKeyForm" class="open-key">
+      <input name="key" type="password" placeholder="OpenRouter key: sk-or-…" autocomplete="off" aria-label="OpenRouter key" />
+      <button class="btn solid">connect</button>
+    </form>
+    <button class="btn danger" id="openKeyRemove" hidden>remove key</button>
+    <label class="check"><input type="checkbox" id="openPaid" /><span></span>allow paid DeepSeek and Qwen (uses your OpenRouter credit)</label>
+    <p><button class="btn" id="openRefresh">refresh list</button></p>
+    <p class="setup-err" id="openErr" hidden></p>
+  </dialog>
+
+  <dialog class="modal conn-modal" id="memoryModal">
+    <div class="conn-top"><h3>what Marc remembers</h3><button class="ib sm" id="memoryClose" aria-label="Close">✕</button></div>
+    <p class="conn-note">Short notes about you that Marc uses in every project, like the colours and style you like. They're kept on this Mac. Passwords, keys and private numbers are never kept.</p>
+    <div id="memoryList" class="snaps"></div>
+    <form id="memoryAdd" class="mem-add"><input id="memoryText" maxlength="200" placeholder="Add one, e.g. I like short answers" /><button class="btn" type="submit">add</button></form>
+  </dialog>
+  <dialog class="modal conn-modal" id="alertsModal">
+    <div class="conn-top"><h3>phone alerts</h3><button class="ib sm" id="alertsClose" aria-label="Close">✕</button></div>
+    <div id="alertsBody"></div>
+  </dialog>
+  <dialog class="modal conn-modal" id="timeModal">
+    <div class="conn-top"><h3>time machine</h3><button class="ib sm" id="timeClose" aria-label="Close">✕</button></div>
+    <p class="conn-note">Before Marc changes anything, Tsuki Code saves a snapshot of this project. Go back to any of them. Going back saves where you are first, so you can always come back. Secrets (.env files), installed packages and files over 25 MB aren't saved or touched.</p>
+    <div id="timeList" class="snaps"></div>
+  </dialog>
+  <dialog class="modal conn-modal" id="jobsModal">
+    <div class="conn-top"><h3>jobs</h3><button class="ib sm" id="jobsClose" aria-label="Close">✕</button></div>
+    <p class="conn-note">Give Marc work for later, for a set time, or for every day. Jobs run one at a time when Marc isn't busy, each in a fresh conversation. Marc may use apps for a job without showing you the plan first. Anything that sends, buys or deletes still waits for your two clicks, and in away mode your phone is alerted. If nobody answers within an hour, Marc doesn't do it.</p>
+    <form id="jobAdd" class="job-add">
+      <textarea id="jobText" maxlength="4000" rows="3" placeholder="What should Marc do? e.g. Every morning, check my Canva drafts and…"></textarea>
+      <div class="job-when">
+        <select id="jobWhen"><option value="now">as soon as Marc is free</option><option value="at">at a time</option><option value="daily">every day at</option></select>
+        <input type="datetime-local" id="jobAt" hidden />
+        <input type="time" id="jobTime" value="07:00" hidden />
+        <button class="btn" type="submit">add job</button>
+      </div>
+      <div class="job-allow">Without asking, Marc may:
+        <label class="check"><input type="checkbox" id="allowWeb" checked /><span></span>use the web</label>
+        <label class="check"><input type="checkbox" id="allowFiles" checked /><span></span>make and change files in this project</label>
+        <label class="check"><input type="checkbox" id="allowServices" checked /><span></span>read from connected services (changes there still ask)</label>
+        <label class="check"><input type="checkbox" id="allowBash" /><span></span>run commands</label>
+      </div>
+    </form>
+    <div id="jobList" class="jobs"></div>
+    <div class="job-away">
+      <label class="check"><input type="checkbox" id="awayWork" /><span></span>work while I'm away</label>
+      <p class="conn-note">Marc can only use apps while this Mac is <b>unlocked</b>. With this on, Tsuki Code keeps the screen awake while jobs are waiting or running, so the Mac doesn't lock by itself.</p>
+      <p class="conn-note strong">That's a security risk: while it stays unlocked, anyone who can reach this Mac can use it and see your files, email and accounts. Only turn this on if the Mac is somewhere safe, like a locked home or office.</p>
+      <p class="conn-note">When the jobs are done and nobody has used the Mac for 5 minutes, Tsuki Code puts the screen to sleep. That locks it if your Mac asks for a password after sleep (System Settings → Lock Screen). With this off, jobs that need apps wait until you unlock the Mac. Jobs that only use files, the web or connected services run either way.</p>
+    </div>
+  </dialog>
+  <dialog class="modal conn-modal" id="activityModal">
+    <div class="conn-top"><h3>computer activity</h3><button class="ib sm" id="activityClose" aria-label="Close">✕</button></div>
+    <p class="conn-note">Everything Marc did in your other apps, newest first. It's saved on this Mac.</p>
+    <div id="activityList" class="activity"></div>
+  </dialog>
+  <dialog class="modal conn-modal" id="connModal">
+    <div class="conn-top"><h3>connections</h3><button class="ib sm" id="connClose" aria-label="Close">✕</button></div>
+    <p class="conn-note">Let Marc use your other tools. You sign in on each service's own page. Marc asks before every action, and only read-only actions can be always allowed.</p>
+    <p class="conn-note strong" id="connPending" hidden>Newly connected tools work from your next conversation: click + new.</p>
+    <div id="connList"></div>
+    <h4>add a service</h4>
+    <div id="connPresets"></div>
+    <h4>find more services</h4>
+    <form id="connSearch" class="conn-search"><input id="connQuery" maxlength="80" placeholder="search the official MCP Registry, e.g. quickbooks, shopify, line" /><button class="btn" type="submit">search</button></form>
+    <p class="conn-note">Results come from the public MCP Registry. Each says who runs it: whoever runs a service sees what passes through it, so prefer one from the company itself (such as notion.com for Notion).</p>
+    <div id="connResults" class="conn-results"></div>
+    <form id="connForm" hidden>
+      <div id="connFormTitle" class="conn-note strong"></div>
+      <div id="connSoon" class="conn-note" hidden></div>
+      <div id="connHow" class="conn-note" hidden></div>
+      <div id="connCustom"><input name="name" placeholder="name" maxlength="40" /><input name="url" placeholder="https://… (MCP server address)" /></div>
+      <div id="connKey"><div class="conn-note" id="connKeyNote">Only if the service gave you an API key (otherwise you sign in on its page):</div><input name="apiKey" type="password" placeholder="API key or token (optional)" autocomplete="off" /><input name="keyHeader" placeholder="header name, if not Authorization (optional)" autocomplete="off" /></div>
+      <button type="button" class="conn-own" id="connOwnApp" hidden></button>
+      <div id="connClient" hidden>
+        <div class="conn-note">Create an OAuth app at the service, give it this redirect address, then paste its details:<br><code id="connCallback"></code></div>
+        <input name="clientId" placeholder="client ID" autocomplete="off" />
+        <input name="clientSecret" type="password" placeholder="client secret (if it has one)" autocomplete="off" />
+      </div>
+      <button class="btn solid" id="connSubmit">connect</button>
+    </form>
+    <p class="setup-err" id="connErr" hidden></p>
+  </dialog>
+
+  <dialog class="modal" id="usageModal">
+    <h3>usage</h3>
+    <dl id="usageList"></dl>
+    <form method="dialog"><button class="btn">close</button></form>
+  </dialog>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
